@@ -141,7 +141,15 @@ const today = () => new Date().toDateString();
 const rollover = () => { if (st.day !== today()) st = { day: today(), done: 0, cycle: 0, total: st.total }; };
 let st = store.get("jjk", null);
 if (!st || st.day !== today()) st = { day: today(), done: 0, cycle: 0, total: (st && st.total) || 0 };
-let cfg = store.get("jjk-cfg", { focus: 25, short: 5, long: 15, mute: false });
+const CFG0 = { focus: 25, short: 5, long: 15, mute: false };
+// Fill gaps from the defaults: a partial or corrupted saved config (e.g. "null" or a missing
+// duration) would otherwise stop the script on load or show NaN:NaN for that mode.
+const loadCfg = () => {
+  const c = { ...CFG0, ...store.get("jjk-cfg", {}) };
+  ["focus", "short", "long"].forEach(k => { if (!(c[k] >= 1)) c[k] = CFG0[k]; });
+  return c;
+};
+let cfg = loadCfg();
 let mode = "focus", left = cfg.focus * 60, endAt = 0, timer = null, alarm = null;
 
 const fmt = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
@@ -260,7 +268,7 @@ window.addEventListener("storage", e => {
   if (e.key === "jjk") { st = store.get("jjk", st); render(); }
   // Settings changed in another tab: adopt them so this tab's saves do not revert them.
   if (e.key === "jjk-cfg") {
-    const n = store.get("jjk-cfg", cfg);
+    const n = loadCfg();
     ["focus", "short", "long"].forEach(k => { if (n[k] !== cfg[k]) setDuration(k, n[k]); });
     cfg.mute = $("mute").checked = !!n.mute; render();
   }
