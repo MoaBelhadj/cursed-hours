@@ -144,9 +144,13 @@ if (!st || st.day !== today()) st = { day: today(), done: 0, cycle: 0, total: (s
 const CFG0 = { focus: 25, short: 5, long: 15, mute: false };
 // Fill gaps from the defaults: a partial or corrupted saved config (e.g. "null" or a missing
 // duration) would otherwise stop the script on load or show NaN:NaN for that mode.
+// A saved duration above its field's max (e.g. 500) is capped like a typed one would be.
 const loadCfg = () => {
   const c = { ...CFG0, ...store.get("jjk-cfg", {}) };
-  ["focus", "short", "long"].forEach(k => { if (!(c[k] >= 1)) c[k] = CFG0[k]; });
+  ["focus", "short", "long"].forEach(k => {
+    if (!(c[k] >= 1)) c[k] = CFG0[k];
+    c[k] = Math.min(+$("d-" + k).max, c[k]);
+  });
   return c;
 };
 let cfg = loadCfg();
