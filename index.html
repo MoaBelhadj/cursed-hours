@@ -139,8 +139,12 @@ const store = {
 const today = () => new Date().toDateString();
 // Tab left open past midnight: start a fresh day, keeping lifetime progress.
 const rollover = () => { if (st.day !== today()) st = { day: today(), done: 0, cycle: 0, total: st.total }; };
-let st = store.get("jjk", null);
-if (!st || st.day !== today()) st = { day: today(), done: 0, cycle: 0, total: (st && st.total) || 0 };
+// A damaged saved entry (e.g. "null" or a missing count) would otherwise show and store NaN.
+const loadSt = () => {
+  const s = store.get("jjk", null) || {}, n = k => Number.isInteger(s[k]) && s[k] >= 0 ? s[k] : 0;
+  return { day: s.day, done: n("done"), cycle: n("cycle"), total: n("total") };
+};
+let st = loadSt(); rollover();
 const CFG0 = { focus: 25, short: 5, long: 15, mute: false };
 // Fill gaps from the defaults: a partial or corrupted saved config (e.g. "null" or a missing
 // duration) would otherwise stop the script on load or show NaN:NaN for that mode.
@@ -211,7 +215,7 @@ function finish() {
   const ended = mode === "focus" ? "Focus" : "Break";
   if (mode === "focus") {
     // Re-read first so a session finished in another open tab is not overwritten.
-    st = store.get("jjk", st); rollover();
+    st = loadSt(); rollover();
     st.done++; st.total++; st.cycle++; store.set("jjk", st);
     setMode(st.cycle % 4 === 0 ? "long" : "short");
   } else setMode("focus");
@@ -269,7 +273,7 @@ document.addEventListener("keydown", e => {
 document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
 // Keep the count and grade in step with sessions finished in other tabs.
 window.addEventListener("storage", e => {
-  if (e.key === "jjk") { st = store.get("jjk", st); render(); }
+  if (e.key === "jjk") { st = loadSt(); render(); }
   // Settings changed in another tab: adopt them so this tab's saves do not revert them.
   if (e.key === "jjk-cfg") {
     const n = loadCfg();
