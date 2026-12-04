@@ -113,8 +113,9 @@ input { background: var(--ink); color: var(--text); border: 1px solid var(--line
   </section>
 
   <section>
-    <h2>Durations (minutes)</h2>
-    <div class="fields">
+    <h2 id="dur-title">Durations (minutes)</h2>
+    <!-- Group the fields under the heading so screen readers say the values are minutes. -->
+    <div class="fields" role="group" aria-labelledby="dur-title">
       <label for="d-focus">Focus<input id="d-focus" type="number" min="1" max="120" value="25"></label>
       <label for="d-short">Rest<input id="d-short" type="number" min="1" max="60" value="5"></label>
       <label for="d-long">Domain<input id="d-long" type="number" min="1" max="90" value="15"></label>
