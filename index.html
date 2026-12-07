@@ -151,8 +151,10 @@ const CFG0 = { focus: 25, short: 5, long: 15, mute: false };
 // duration) would otherwise stop the script on load or show NaN:NaN for that mode.
 // A saved duration above its field's max (e.g. 500) is capped, and a fractional one (e.g. 1.01,
 // which showed "01:0.6000000000000014") is rounded to whole minutes, like a typed one would be.
+// Only a saved true silences the bell: a damaged value such as "false" or 1 would otherwise mute it.
 const loadCfg = () => {
   const c = { ...CFG0, ...store.get("jjk-cfg", {}) };
+  c.mute = c.mute === true;
   ["focus", "short", "long"].forEach(k => {
     if (!(c[k] >= 1)) c[k] = CFG0[k];
     c[k] = Math.min(+$("d-" + k).max, Math.round(c[k]));
@@ -280,7 +282,7 @@ window.addEventListener("storage", e => {
   if (e.key === "jjk-cfg") {
     const n = loadCfg();
     ["focus", "short", "long"].forEach(k => { if (n[k] !== cfg[k]) setDuration(k, n[k]); });
-    cfg.mute = $("mute").checked = !!n.mute; render();
+    cfg.mute = $("mute").checked = n.mute; render();
   }
 });
 render();
