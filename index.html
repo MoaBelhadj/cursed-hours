@@ -276,10 +276,11 @@ document.addEventListener("keydown", e => {
 // Refresh the daily count when returning to a tab that sat idle overnight.
 document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
 // Keep the count and grade in step with sessions finished in other tabs.
+// Storage cleared in another tab (e.g. localStorage.clear()) arrives with a null key: reload both.
 window.addEventListener("storage", e => {
-  if (e.key === "jjk") { st = loadSt(); render(); }
+  if (e.key === "jjk" || e.key === null) { st = loadSt(); render(); }
   // Settings changed in another tab: adopt them so this tab's saves do not revert them.
-  if (e.key === "jjk-cfg") {
+  if (e.key === "jjk-cfg" || e.key === null) {
     const n = loadCfg();
     ["focus", "short", "long"].forEach(k => { if (n[k] !== cfg[k]) setDuration(k, n[k]); });
     cfg.mute = $("mute").checked = n.mute; render();
