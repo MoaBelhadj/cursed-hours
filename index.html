@@ -204,7 +204,8 @@ function render() {
   const pct = nxt ? 100 * (st.total - GRADES[gi][0]) / (nxt[0] - GRADES[gi][0]) : 100;
   $("gbar").style.width = pct + "%";
   $("gprog").setAttribute("aria-valuenow", Math.round(pct));
-  $("gprog").setAttribute("aria-valuetext", $("next").textContent);
+  // Name the current grade too: on its own, "2 more to Grade 3" leaves a screen reader user guessing where they stand.
+  $("gprog").setAttribute("aria-valuetext", GRADES[gi][1] + ", " + $("next").textContent);
 }
 
 function stop() { clearInterval(timer); clearTimeout(alarm); timer = null; }
