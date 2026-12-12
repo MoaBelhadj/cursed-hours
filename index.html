@@ -224,9 +224,11 @@ function finish() {
     st.done++; st.total++; st.cycle++; store.set("jjk", st);
     setMode(st.cycle % 4 === 0 ? "long" : "short");
   } else setMode("focus");
-  // The timer itself is silent to screen readers; announce the hand-off once. Clear the
-  // region first: setting the same text again (e.g. after skipping a break) is not re-read.
-  const msg = ended + " session complete. " + MODES[mode].label + " is ready.";
+  say(ended + " session complete. " + MODES[mode].label + " is ready.");
+}
+// The timer itself is silent to screen readers; announce a hand-off once. Clear the
+// region first: setting the same text again (e.g. after skipping a break) is not re-read.
+function say(msg) {
   $("say").textContent = "";
   setTimeout(() => { $("say").textContent = msg; }, 100);
 }
@@ -244,7 +246,12 @@ $("go").onclick = () => {
   timer = setInterval(tick, 250); arm(); render();
 };
 $("reset").onclick = () => { stop(); left = total(); render(); };
-$("skip").onclick = () => setMode(mode === "focus" ? "short" : "focus");
+// Focus stays on Skip and the timer is not live, so say which session is now ready.
+$("skip").onclick = () => {
+  const ended = mode === "focus" ? "Focus" : "Break";
+  setMode(mode === "focus" ? "short" : "focus");
+  say(ended + " skipped. " + MODES[mode].label + " is ready.");
+};
 // Re-selecting the current mode is a no-op; only Reset discards the session in progress.
 document.querySelectorAll(".mode").forEach(b => b.onclick = () => { if (b.dataset.mode !== mode) setMode(b.dataset.mode); });
 function setDuration(k, v) {
