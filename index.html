@@ -286,6 +286,8 @@ document.addEventListener("keydown", e => {
 });
 // Refresh the daily count when returning to a tab that sat idle overnight.
 document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
+// A tab left idle in view never re-renders, so check once a minute for midnight too.
+setInterval(() => { if (!timer) render(); }, 60000);
 // Keep the count and grade in step with sessions finished in other tabs.
 // Storage cleared in another tab (e.g. localStorage.clear()) arrives with a null key: reload both.
 window.addEventListener("storage", e => {
