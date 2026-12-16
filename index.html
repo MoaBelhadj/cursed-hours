@@ -282,7 +282,11 @@ document.addEventListener("keydown", e => {
   // Ignore key auto-repeat so holding Space does not flicker between Begin and Pause,
   // and leave modified Space (Ctrl/Alt/Meta/Shift+Space) to the browser and OS.
   const mod = e.ctrlKey || e.altKey || e.metaKey || e.shiftKey;
-  if (e.code === "Space" && !e.repeat && !mod && !/INPUT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); $("go").click(); }
+  if (e.code === "Space" && !e.repeat && !mod && !/INPUT|BUTTON/.test(e.target.tagName)) {
+    e.preventDefault(); $("go").click();
+    // Focus is not on the Begin button and the timer is not live, so say what Space did.
+    say(timer ? MODES[mode].label + " running." : "Paused at " + fmt(left) + ".");
+  }
 });
 // Refresh the daily count when returning to a tab that sat idle overnight.
 document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
