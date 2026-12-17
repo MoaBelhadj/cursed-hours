@@ -165,7 +165,7 @@ const loadCfg = () => {
   return c;
 };
 let cfg = loadCfg();
-let mode = "focus", left = cfg.focus * 60, endAt = 0, timer = null, alarm = null;
+let mode = "focus", left = cfg.focus * 60, endAt = 0, timer = null, alarm = null, pausedMs = 0;
 
 const fmt = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
 const total = () => cfg[mode] * 60;
@@ -244,8 +244,11 @@ function tick() {
 }
 
 $("go").onclick = () => {
-  if (timer) { stop(); render(); return; }
-  endAt = Date.now() + left * 1000;
+  // Keep the exact time left on pause: resuming from the rounded-up whole second gave back up
+  // to a second each time, so pausing and resuming quickly froze the countdown.
+  if (timer) { pausedMs = Math.max(0, endAt - Date.now()); stop(); left = Math.ceil(pausedMs / 1000); render(); return; }
+  // Reuse it only if left still matches; Reset, a mode change, or a shorter duration set a new left.
+  endAt = Date.now() + (Math.ceil(pausedMs / 1000) === left ? pausedMs : left * 1000);
   timer = setInterval(tick, 250); arm(); render();
 };
 $("reset").onclick = () => { stop(); left = total(); render(); };
