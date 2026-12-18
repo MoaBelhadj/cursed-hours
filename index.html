@@ -251,7 +251,8 @@ $("go").onclick = () => {
   endAt = Date.now() + (Math.ceil(pausedMs / 1000) === left ? pausedMs : left * 1000);
   timer = setInterval(tick, 250); arm(); render();
 };
-$("reset").onclick = () => { stop(); left = total(); render(); };
+// Like Skip, focus stays on Reset and the timer is not live, so say what it did.
+$("reset").onclick = () => { stop(); left = total(); render(); say(MODES[mode].label + " reset to " + fmt(left) + "."); };
 // Focus stays on Skip and the timer is not live, so say which session is now ready.
 $("skip").onclick = () => {
   const ended = mode === "focus" ? "Focus" : "Break";
