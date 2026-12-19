@@ -13,6 +13,7 @@
   --ink: #07060d;
   --panel: #100e1c;
   --line: #2a2545;
+  --edge: #716b9b;    /* control borders: at least 3:1 against every mode's background */
   --text: #e8e6f5;
   --dim: #8d88ad;
   --focus: #6c7bff;   /* cursed energy, focus */
@@ -45,7 +46,7 @@ h1 span { font-family: var(--f-kanji); font-weight: 800; color: var(--accent); m
 .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 button { font: inherit; color: inherit; cursor: pointer; }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.mode { background: transparent; border: 1px solid var(--line); padding: 10px 6px; letter-spacing: .06em; font-size: 12px; text-transform: uppercase; transition: border-color .2s, color .2s; }
+.mode { background: transparent; border: 1px solid var(--edge); padding: 10px 6px; letter-spacing: .06em; font-size: 12px; text-transform: uppercase; transition: border-color .2s, color .2s; }
 .mode[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
 .dial { position: relative; width: min(100%, 360px); aspect-ratio: 1; margin: 0 auto; }
 .dial svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
@@ -61,7 +62,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .go { background: var(--accent); color: var(--ink); border: 0; padding: 14px 40px; font: 400 20px/1 var(--f-display); letter-spacing: .12em; text-transform: uppercase; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); min-width: 180px; }
 /* clip-path cuts off any outline drawn outside the slanted button, so draw it inside. */
 .go:focus-visible { outline: 2px solid var(--ink); outline-offset: -11px; }
-.ghost { background: transparent; border: 1px solid var(--line); padding: 12px 18px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.ghost { background: transparent; border: 1px solid var(--edge); padding: 12px 18px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
 .ghost:hover, .mode:hover { border-color: var(--accent); }
 section { background: var(--panel); border: 1px solid var(--line); padding: 16px; display: grid; gap: 12px; }
 h2 { font: 400 14px/1 var(--f-body); font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); margin: 0; }
@@ -72,7 +73,7 @@ h2 { font: 400 14px/1 var(--f-body); font-weight: 600; letter-spacing: .18em; te
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
 label { display: grid; gap: 4px; font-size: 12px; color: var(--dim); letter-spacing: .06em; text-transform: uppercase; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-input { background: var(--ink); color: var(--text); border: 1px solid var(--line); padding: 8px; font: inherit; width: 100%; min-width: 0; }
+input { background: var(--ink); color: var(--text); border: 1px solid var(--edge); padding: 8px; font: inherit; width: 100%; min-width: 0; }
 @media (prefers-reduced-motion: reduce) { .running .arc { animation: none; } * { transition: none !important; } }
 </style>
 
