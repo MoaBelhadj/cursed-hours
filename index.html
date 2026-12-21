@@ -6,6 +6,10 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <!-- Tint the mobile browser bar to the page's ink background instead of a bright default. -->
 <meta name="theme-color" content="#07060d">
+<!-- The stylesheet's font files come from a second host; open that connection early so the
+     display fonts do not wait for the CSS to arrive first. crossorigin: fonts load in CORS mode. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Chakra+Petch:wght@400;600&family=Shippori+Mincho+B1:wght@800&display=swap">
 <style>
 /* Layout: one centered ritual circle on an ink-black field; grade ladder and settings sit quietly beneath. */
