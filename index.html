@@ -78,6 +78,14 @@ h2 { font: 400 14px/1 var(--f-body); font-weight: 600; letter-spacing: .18em; te
 label { display: grid; gap: 4px; font-size: 12px; color: var(--dim); letter-spacing: .06em; text-transform: uppercase; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 input { background: var(--ink); color: var(--text); border: 1px solid var(--edge); padding: 8px; font: inherit; width: 100%; min-width: 0; }
+/* High-contrast (forced colors) mode strips backgrounds, box-shadows and border colors, which hid
+   the grade bar, the Begin button's edge and which session type is selected. */
+@media (forced-colors: active) {
+  .mode[aria-pressed="true"] { border-width: 3px; padding: 8px 4px; }
+  .go { border: 1px solid; }
+  .bar { border: 1px solid; height: 6px; }
+  .bar i { forced-color-adjust: none; background: CanvasText; }
+}
 @media (prefers-reduced-motion: reduce) { .running .arc { animation: none; } * { transition: none !important; } }
 </style>
 
