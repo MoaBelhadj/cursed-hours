@@ -259,12 +259,14 @@ function tick() {
 $("go").onclick = () => {
   // Keep the exact time left on pause: resuming from the rounded-up whole second gave back up
   // to a second each time, so pausing and resuming quickly froze the countdown.
-  if (timer) { pausedMs = Math.max(0, endAt - Date.now()); stop(); left = Math.ceil(pausedMs / 1000); render(); return; }
+  // Screen readers rarely re-read a focused button whose text changes, so say what it did
+  // (for Space too, which leaves focus elsewhere).
+  if (timer) { pausedMs = Math.max(0, endAt - Date.now()); stop(); left = Math.ceil(pausedMs / 1000); render(); say("Paused at " + fmt(left) + "."); return; }
   // Reuse it only if left still matches; Reset, a mode change, or a shorter duration set a new left.
   endAt = Date.now() + (Math.ceil(pausedMs / 1000) === left ? pausedMs : left * 1000);
   // Use it once: a stale value that happened to match a later session's left would cut that session short.
   pausedMs = 0;
-  timer = setInterval(tick, 250); arm(); render();
+  timer = setInterval(tick, 250); arm(); render(); say(MODES[mode].label + " running.");
 };
 // Like Skip, focus stays on Reset and the timer is not live, so say what it did.
 $("reset").onclick = () => { stop(); left = total(); pausedMs = 0; render(); say(MODES[mode].label + " reset to " + fmt(left) + "."); };
@@ -303,8 +305,6 @@ document.addEventListener("keydown", e => {
   const mod = e.ctrlKey || e.altKey || e.metaKey || e.shiftKey;
   if (e.code === "Space" && !e.repeat && !mod && !/INPUT|BUTTON/.test(e.target.tagName)) {
     e.preventDefault(); $("go").click();
-    // Focus is not on the Begin button and the timer is not live, so say what Space did.
-    say(timer ? MODES[mode].label + " running." : "Paused at " + fmt(left) + ".");
   }
 });
 // Refresh the daily count when returning to a tab that sat idle overnight.
