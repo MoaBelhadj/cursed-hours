@@ -147,6 +147,8 @@ const MODES = {
   long:  { label: "Domain expansion", sub: "A full reset. Step away before the next cycle." },
 };
 const GRADES = [[0,"Grade 4"],[2,"Grade 3"],[4,"Grade 2"],[8,"Semi-Grade 1"],[12,"Grade 1"],[20,"Special Grade"]];
+// Index in GRADES of the highest grade reached with n finished Focus sessions.
+const gradeAt = n => GRADES.filter(([min]) => n >= min).length - 1;
 const $ = id => document.getElementById(id);
 const C = 2 * Math.PI * 92;
 const store = {
@@ -213,7 +215,7 @@ function render() {
   document.title = (timer ? fmt(left) + " · " : left < total() ? "Paused " + fmt(left) + " · " : "") + "Cursed Hours";
   document.querySelectorAll(".mode").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
   $("count").textContent = st.done + (st.done === 1 ? " session today" : " sessions today");
-  let gi = 0; GRADES.forEach(([n], i) => { if (st.total >= n) gi = i; });
+  const gi = gradeAt(st.total);
   const nxt = GRADES[gi + 1];
   $("grade").textContent = GRADES[gi][1];
   $("next").textContent = nxt ? (nxt[0] - st.total) + " more to " + nxt[1] : "Nothing left to prove";
@@ -234,13 +236,17 @@ function setMode(m) { stop(); mode = m; left = total(); pausedMs = 0; render(); 
 function finish() {
   stop(); bell();
   const ended = mode === "focus" ? "Focus" : "Break";
+  let up = "";
   if (mode === "focus") {
     // Re-read first so a session finished in another open tab is not overwritten.
     st = loadSt(); rollover();
+    const g = gradeAt(st.total);
     st.done++; st.total++; st.cycle++; store.set("jjk", st);
+    // The grade heading is not live, so a promotion would otherwise pass unheard.
+    if (gradeAt(st.total) > g) up = " You reached " + GRADES[gradeAt(st.total)][1] + ".";
     setMode(st.cycle % 4 === 0 ? "long" : "short");
   } else setMode("focus");
-  say(ended + " session complete. " + MODES[mode].label + " is ready.");
+  say(ended + " session complete." + up + " " + MODES[mode].label + " is ready.");
 }
 // The timer itself is silent to screen readers; announce a hand-off once. Clear the
 // region first: setting the same text again (e.g. after skipping a break) is not re-read.
