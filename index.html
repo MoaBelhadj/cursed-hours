@@ -250,9 +250,12 @@ function finish() {
 }
 // The timer itself is silent to screen readers; announce a hand-off once. Clear the
 // region first: setting the same text again (e.g. after skipping a break) is not re-read.
+// Cancel a message still waiting: two quick clicks (e.g. Skip twice) would otherwise read the stale one first.
+let sayT = 0;
 function say(msg) {
+  clearTimeout(sayT);
   $("say").textContent = "";
-  setTimeout(() => { $("say").textContent = msg; }, 100);
+  sayT = setTimeout(() => { $("say").textContent = msg; }, 100);
 }
 
 function tick() {
