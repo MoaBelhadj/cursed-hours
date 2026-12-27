@@ -184,6 +184,8 @@ let mode = "focus", left = cfg.focus * 60, endAt = 0, timer = null, alarm = null
 
 const fmt = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
 const total = () => cfg[mode] * 60;
+// Paused within the first second, left rounds back up to the full time; pausedMs still marks it as paused.
+const paused = () => !timer && (left < total() || pausedMs > 0);
 
 function bell() {
   if (cfg.mute) return;
@@ -210,9 +212,9 @@ function render() {
   $("arc").style.strokeDashoffset = C * (1 - left / total());
   $("label").textContent = MODES[mode].label;
   $("sub").textContent = MODES[mode].sub;
-  $("go").textContent = timer ? "Pause" : left < total() ? "Resume" : "Begin";
+  $("go").textContent = timer ? "Pause" : paused() ? "Resume" : "Begin";
   // Keep a paused session visible in the tab strip, not only a running one.
-  document.title = (timer ? fmt(left) + " · " : left < total() ? "Paused " + fmt(left) + " · " : "") + "Cursed Hours";
+  document.title = (timer ? fmt(left) + " · " : paused() ? "Paused " + fmt(left) + " · " : "") + "Cursed Hours";
   document.querySelectorAll(".mode").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
   $("count").textContent = st.done + (st.done === 1 ? " session today" : " sessions today");
   const gi = gradeAt(st.total);
@@ -291,7 +293,7 @@ document.querySelectorAll(".mode").forEach(b => b.onclick = () => {
   if (b.dataset.mode !== mode) { setMode(b.dataset.mode); say(MODES[mode].label + " is ready at " + fmt(left) + "."); }
 });
 function setDuration(k, v) {
-  const idle = !timer && left === total();
+  const idle = !timer && !paused();
   cfg[k] = v; $("d-" + k).value = v;
   if (k !== mode) return;
   if (idle) left = total();
