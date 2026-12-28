@@ -186,6 +186,7 @@ const fmt = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 
 const total = () => cfg[mode] * 60;
 // Paused within the first second, left rounds back up to the full time; pausedMs still marks it as paused.
 const paused = () => !timer && (left < total() || pausedMs > 0);
+const doneText = () => st.done + (st.done === 1 ? " session today" : " sessions today");
 
 function bell() {
   if (cfg.mute) return;
@@ -216,7 +217,7 @@ function render() {
   // Keep a paused session visible in the tab strip, not only a running one.
   document.title = (timer ? fmt(left) + " · " : paused() ? "Paused " + fmt(left) + " · " : "") + "Cursed Hours";
   document.querySelectorAll(".mode").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
-  $("count").textContent = st.done + (st.done === 1 ? " session today" : " sessions today");
+  $("count").textContent = doneText();
   const gi = gradeAt(st.total);
   const nxt = GRADES[gi + 1];
   $("grade").textContent = GRADES[gi][1];
@@ -244,8 +245,10 @@ function finish() {
     st = loadSt(); rollover();
     const g = gradeAt(st.total);
     st.done++; st.total++; st.cycle++; store.set("jjk", st);
+    // The daily count in the header is not live either, so say the new total.
+    up = " " + doneText() + ".";
     // The grade heading is not live, so a promotion would otherwise pass unheard.
-    if (gradeAt(st.total) > g) up = " You reached " + GRADES[gradeAt(st.total)][1] + ".";
+    if (gradeAt(st.total) > g) up += " You reached " + GRADES[gradeAt(st.total)][1] + ".";
     setMode(st.cycle % 4 === 0 ? "long" : "short");
   } else setMode("focus");
   say(ended + " session complete." + up + " " + MODES[mode].label + " is ready.");
