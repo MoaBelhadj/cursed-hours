@@ -6,6 +6,9 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <!-- Tint the mobile browser bar to the page's ink background instead of a bright default. -->
 <meta name="theme-color" content="#07060d">
+<!-- An inline tab icon (the dial's ring): without one, served copies request a missing /favicon.ico
+     and the timer's tab shows a blank page icon among the others. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%2307060d'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%236c7bff' stroke-width='4'/%3E%3C/svg%3E">
 <!-- The stylesheet's font files come from a second host; open that connection early so the
      display fonts do not wait for the CSS to arrive first. crossorigin: fonts load in CORS mode. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
